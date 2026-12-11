@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>电子信息工程学院 · 迎新晚会扫码抽奖</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-deep: #050816;
+      --bg-card: rgba(15, 23, 48, 0.78);
+      --cyan-glow: #00f0ff;
+      --blue-accent: #3b82f6;
+      --violet-accent: #8b5cf6;
+      --gold-accent: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .neon-border {
+      position: relative;
+    }
+
+    .neon-border::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.55), rgba(139, 92, 246, 0.45), rgba(251, 191, 36, 0.55));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .text-gradient-gold {
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 50%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .text-gradient-cyber {
+      background: linear-gradient(135deg, #67e8f9 0%, #38bdf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-cyber {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 55%, #7c3aed 100%);
+      box-shadow: 0 6px 24px rgba(59, 130, 246, 0.4);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-cyber:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.35);
+      filter: brightness(1.08);
+    }
+    .btn-cyber:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn-cyber:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.3);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 60%, #d97706 100%);
+      color: #1e1b4b;
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 34px rgba(251, 191, 36, 0.55);
+      filter: brightness(1.05);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .btn-gold:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Wheel container */
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+    }
+
+    .wheel-center-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      width: 78px;
+      height: 78px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+      border: 4px solid #0f172a;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.55), 0 8px 25px rgba(0, 0, 0, 0.6);
+      color: #1e1b4b;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+    .wheel-center-btn:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.7), 0 10px 30px rgba(245, 158, 11, 0.5);
+    }
+    .wheel-center-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+    .wheel-center-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(0, 240, 255, 0.25); }
+      50% { box-shadow: 0 0 32px rgba(0, 240, 255, 0.55); }
+    }
+    .qr-glow {
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(124, 58, 237, 0.28));
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Top Navigation -->
+  <header id="topHeader" class="sticky top-0 z-40 border-b border-cyan-500/15 bg-[#050816]/85 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 p-[1.5px] shrink-0 shadow-lg shadow-cyan-500/20">
+          <div class="w-full h-full rounded-[10px] bg-[#070d20] flex items-center justify-center">
+            <!-- Microchip SVG -->
+            <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div id="headerTitle" class="font-bold text-sm sm:text-base text-white truncate">电子信息工程学院 · 迎新晚会</div>
+          <div class="text-[11px] text-cyan-300/80 truncate hidden sm:block">微信扫码互动抽奖系统</div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav id="navTabs" class="flex items-center gap-1 sm:gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60">
+        <button data-tab="draw" class="nav-tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-transparent text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>抽奖页</span>
+        </button>
+        <button data-tab="qr" class="nav-tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-transparent text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <span>扫码大屏</span>
+        </button>
+        <button data-tab="admin" class="nav-tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-transparent text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>奖品管理</span>
+        </button>
+      </nav>
+
+      <!-- Sound Toggle -->
+      <button id="soundToggleBtn" title="音效开关" class="w-9 h-9 rounded-xl bg-slate-900/80 border border-slate-700/70 flex items-center justify-center text-cyan-300 hover:bg-slate-800 transition shrink-0">
+        <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- ==================== VIEW 1: PARTICIPANT DRAW (MOBILE / WECHAT) ==================== -->
+    <section id="view-draw" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="text-center space-y-2 max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>微信扫码即抽 · 现场核销领奖</span>
+        </div>
+        <h1 id="drawMainTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          电子信息工程学院 · 迎新晚会
+        </h1>
+        <p id="drawSubTitle" class="text-sm sm:text-base text-gradient-gold font-semibold">
+          “芯”向未来 · 扫码赢取迎新惊喜好礼
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left / Center: Interactive Lucky Wheel -->
+        <div class="lg:col-span-7 glass-panel neon-border rounded-3xl p-4 sm:p-7 flex flex-col items-center">
+          <!-- Participant Info Row -->
+          <div id="participantInputBox" class="w-full max-w-sm mb-5">
+            <label for="participantName" class="block text-xs text-slate-300 mb-1.5 flex items-center justify-between">
+              <span>填写姓名 / 班级（用于现场领奖核对）</span>
+              <span id="participantRequiredTag" class="text-amber-400">必填</span>
+            </label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="participantName" type="text" maxlength="24" placeholder="例如：张三 · 电信2601"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/75 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 transition" />
+            </div>
+          </div>
+
+          <!-- Wheel Stage -->
+          <div class="wheel-stage my-1">
+            <!-- Pointer -->
+            <div class="wheel-pointer">
+              <svg width="38" height="44" viewBox="0 0 38 44" fill="none">
+                <path d="M19 43L4 14C2.5 11 4.5 2 19 2C33.5 2 35.5 11 34 14L19 43Z" fill="url(#ptrGrad)" stroke="#0f172a" stroke-width="2.5"/>
+                <circle cx="19" cy="14" r="5" fill="#fef08a"/>
+                <defs>
+                  <linearGradient id="ptrGrad" x1="19" y1="2" x2="19" y2="43" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#fde047"/>
+                    <stop offset="1" stop-color="#ea580c"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <canvas id="wheelCanvas" class="w-full h-full block"></canvas>
+
+            <button id="wheelCenterBtn" class="wheel-center-btn">
+              <span class="text-sm leading-tight">立即</span>
+              <span class="text-base leading-tight">抽奖</span>
+            </button>
+          </div>
+
+          <!-- Action CTA & Remaining Draws -->
+          <div class="w-full max-w-sm mt-6 space-y-3 text-center">
+            <button id="spinBtn" class="btn-gold w-full py-3.5 px-6 rounded-2xl font-extrabold text-base tracking-wide flex items-center justify-center gap-2">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+              <span id="spinBtnText">点击开启幸运抽奖</span>
+            </button>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+              <span>我的剩余次数：<strong id="myDrawsLeft" class="text-cyan-300 font-semibold">1</strong></span>
+              <span>奖池剩余总计：<strong id="totalStockLeft" class="text-amber-300 font-semibold">0</strong> 份</span>
+            </div>
+
+            <!-- My Winning Ticket shortcut if already won -->
+            <div id="myTicketBanner" class="hidden pt-1">
+              <button id="viewMyTicketBtn" class="w-full py-2 px-4 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-medium hover:bg-amber-500/25 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="ticket" class="w-4 h-4"></i>
+                <span>查看我的中奖兑奖凭证</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Prize Pool & Live Winner Ticker -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Prize Pool Card -->
+          <div class="glass-panel rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-base text-white flex items-center gap-2">
+                <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
+                <span>本场晚会奖品一览</span>
+              </h2>
+              <button id="quickEditPrizesBtn" class="text-xs text-cyan-300 hover:text-cyan-200 flex items-center gap-1 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>修改奖品</span>
+              </button>
+            </div>
+            <div id="drawPrizeList" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Recent Winners Card -->
+          <div class="glass-panel rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold text-base text-white flex items-center gap-2">
+                <i data-lucide="trophy" class="w-4 h-4 text-cyan-400"></i>
+                <span>最新中奖播报</span>
+              </h2>
+              <span id="drawWinnerCount" class="text-xs text-slate-400">0 人已中奖</span>
+            </div>
+            <div id="drawRecentWinners" class="space-y-2 max-h-[220px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Admin Switcher when in clean mobile hash mode -->
+      <div id="mobileAdminFooter" class="hidden text-center pt-4 pb-6">
+        <button id="exitMobileModeBtn" class="text-xs text-slate-500 hover:text-cyan-300 underline underline-offset-4 transition">
+          活动组织者入口（二维码大屏 / 奖品管理）
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QR CODE PROJECTION SCREEN ==================== -->
+    <section id="view-qr" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left: Big QR Code Stage -->
+        <div class="lg:col-span-7 glass-panel neon-border rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-between text-center">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-200 text-xs font-semibold">
+              <i data-lucide="scan-line" class="w-3.5 h-3.5 text-cyan-300"></i>
+              <span>打开微信「扫一扫」立即参与</span>
+            </div>
+            <h2 id="qrScreenTitle" class="text-2xl sm:text-3xl font-extrabold text-white pt-1">
+              电子信息工程学院 · 迎新晚会
+            </h2>
+            <p id="qrScreenSubtitle" class="text-sm text-gradient-gold font-medium">
+              “芯”向未来 · 扫码赢取迎新惊喜好礼
+            </p>
+          </div>
+
+          <!-- QR Canvas Wrapper -->
+          <div class="my-6 relative">
+            <div class="p-4 bg-white rounded-3xl shadow-2xl qr-glow inline-block">
+              <canvas id="qrCanvas" width="240" height="240" class="block rounded-xl max-w-full h-auto"></canvas>
+            </div>
+            <div class="mt-3 text-xs text-cyan-200/90 font-medium flex items-center justify-center gap-1.5">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>支持微信直接扫码打开，无需下载 App</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="w-full max-w-md space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="downloadPosterBtn" class="btn-cyber py-2.5 px-4 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>下载高清扫码海报</span>
+              </button>
+              <button id="simulateScanBtn" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500/25 transition flex items-center justify-center gap-2">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                <span>模拟扫码进入抽奖</span>
+              </button>
+            </div>
+
+            <!-- URL & Config Sync Box -->
+            <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 text-left space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="qrBaseUrlInput" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="link" class="w-3.5 h-3.5 text-cyan-400"></i>
+                  <span>微信扫码访问网址</span>
+                </label>
+                <button id="copyQrUrlBtn" class="text-xs text-cyan-300 hover:text-cyan-200 font-medium flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>复制链接</span>
+                </button>
+              </div>
+              <input id="qrBaseUrlInput" type="url" placeholder="部署后粘贴您的 HTTPS 网址（如 GitHub Pages / 静态托管链接）"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                  <input id="syncConfigInQr" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500" />
+                  <span>将自定义奖品配置同步写入二维码</span>
+                </label>
+                <span id="qrLengthBadge" class="text-[11px] text-emerald-400 shrink-0">扫码顺畅</span>
+              </div>
+              <p id="qrDeployHint" class="text-[11px] text-slate-400 leading-relaxed">
+                提示：将本页面托管到免费静态网站（如 GitHub Pages / Vercel / 腾讯云静态托管）后，填入网址即可让全场同学用微信直接扫码参与，并自动同步您修改好的奖品。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Prize Status & Winner Board -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="glass-panel rounded-3xl p-5 flex-1">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base text-white flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-400"></i>
+                <span>实时奖池余量</span>
+              </h3>
+              <span id="qrTotalStats" class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-200 font-medium">剩余 0 / 0</span>
+            </div>
+            <div id="qrPrizeStatsList" class="space-y-3"></div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base text-white flex items-center gap-2">
+                <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+                <span>现场中奖实时榜</span>
+              </h3>
+              <button id="goAdminFromQrBtn" class="text-xs text-cyan-300 hover:text-cyan-200 transition">核销管理 →</button>
+            </div>
+            <div id="qrWinnerBoard" class="space-y-2 max-h-[210px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADMIN & PRIZE EDITOR ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <!-- Activity Settings -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 class="font-bold text-lg text-white flex items-center gap-2">
+            <i data-lucide="settings" class="w-5 h-5 text-cyan-400"></i>
+            <span>活动基础设置</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="resetMyDrawsBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-xs font-medium hover:bg-cyan-500/25 transition flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>重置本机抽奖次数（方便测试）</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="cfgTitle" class="block text-xs text-slate-400 mb-1.5">活动主标题</label>
+            <input id="cfgTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label for="cfgSubtitle" class="block text-xs text-slate-400 mb-1.5">活动副标题 / 标语</label>
+            <input id="cfgSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label for="cfgMaxDraws" class="block text-xs text-slate-400 mb-1.5">每人限抽次数</label>
+            <select id="cfgMaxDraws" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-cyan-400">
+              <option value="1">每人限抽 1 次</option>
+              <option value="2">每人限抽 2 次</option>
+              <option value="3">每人限抽 3 次</option>
+              <option value="999">不限次数（演示/测试）</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-end">
+            <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700/80 cursor-pointer">
+              <span class="text-sm text-slate-200">需填姓名/班级</span>
+              <input id="cfgRequireName" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prize Editor -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-lg text-white flex items-center gap-2">
+              <i data-lucide="gift" class="w-5 h-5 text-amber-400"></i>
+              <span>奖品配置管理</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">直接修改奖项名称、库存数量、中奖权重与转盘配色，修改即时生效并自动保存。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="addPrizeBtn" class="btn-cyber px-3.5 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>新增奖品</span>
+            </button>
+            <button id="restockAllBtn" class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-xs font-medium hover:bg-emerald-500/25 transition flex items-center gap-1.5">
+              <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+              <span>一键补满库存</span>
+            </button>
+            <button id="restoreDefaultPrizesBtn" class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 text-xs font-medium hover:text-white transition">
+              恢复默认奖品
+            </button>
+          </div>
+        </div>
+
+        <div id="adminPrizeEditorList" class="space-y-3"></div>
+      </div>
+
+      <!-- Winner Records & Redemption -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-bold text-lg text-white flex items-center gap-2">
+            <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-400"></i>
+            <span>中奖名单与兑奖核销</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="recordSearchInput" type="text" placeholder="搜索姓名或兑奖码..."
+              class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-44" />
+            <button id="exportCsvBtn" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-xs font-medium hover:bg-cyan-500/25 transition flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>导出 CSV</span>
+            </button>
+            <button id="clearRecordsBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs font-medium hover:bg-rose-500/25 transition flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>清空记录</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700/70 text-slate-400">
+                <th class="py-2.5 px-3 font-medium">兑奖码</th>
+                <th class="py-2.5 px-3 font-medium">参与者</th>
+                <th class="py-2.5 px-3 font-medium">中奖奖项</th>
+                <th class="py-2.5 px-3 font-medium">时间</th>
+                <th class="py-2.5 px-3 font-medium text-right">核销状态</th>
+              </tr>
+            </thead>
+            <tbody id="adminRecordsBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== WIN RESULT MODAL ==================== -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel neon-border rounded-3xl max-w-sm w-full p-6 text-center space-y-4 transform transition-all">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 flex items-center justify-center text-3xl shadow-xl shadow-amber-500/30" id="winModalIcon">🎉</div>
+      <div>
+        <div id="winModalTier" class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold mb-1.5">一等奖</div>
+        <h3 class="text-xl font-extrabold text-white">恭喜你中奖啦！</h3>
+        <p id="winModalPrizeName" class="text-lg font-bold text-gradient-gold mt-1">降噪蓝牙耳机</p>
+      </div>
+
+      <div class="bg-slate-950/80 border border-slate-700/80 rounded-2xl p-4 space-y-2 text-xs">
+        <div class="flex justify-between text-slate-400">
+          <span>兑奖核销码</span>
+          <strong id="winModalCode" class="text-cyan-300 font-mono text-sm tracking-wider">EIE-8842</strong>
+        </div>
+        <div class="flex justify-between text-slate-400">
+          <span>中奖人</span>
+          <span id="winModalWinner" class="text-white font-medium">幸运同学</span>
+        </div>
+        <div class="flex justify-between text-slate-400">
+          <span>中奖时间</span>
+          <span id="winModalTime" class="text-slate-300">--</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400">请截图保存此页面，凭兑奖码前往晚会现场领奖处核销领取。</p>
+
+      <button id="closeWinModalBtn" class="btn-gold w-full py-3 rounded-xl font-bold text-sm">
+        开心收下（截图留存）
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel rounded-2xl max-w-xs w-full p-5 space-y-4 border border-slate-700">
+      <h3 id="confirmTitle" class="font-bold text-base text-white">确认操作</h3>
+      <p id="confirmMessage" class="text-xs text-slate-300 leading-relaxed">确定要执行此操作吗？</p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="confirmCancelBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:text-white transition">取消</button>
+        <button id="confirmOkBtn" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold hover:bg-rose-400 transition">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-slate-900/95 border border-cyan-400/40 text-xs sm:text-sm text-white shadow-2xl flex items-center gap-2">
+      <span id="toastText">已保存</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== DEFAULT STATE ====================
+      const STORAGE_KEY = 'eie_welcome_lottery_v1';
+
+      const DEFAULT_PRIZES = [
+        { id: 'p1', tier: '特等奖', name: '客制化机械键盘', total: 1, remaining: 1, weight: 2, color: '#f59e0b', icon: '⌨️' },
+        { id: 'p2', tier: '一等奖', name: '降噪蓝牙耳机', total: 3, remaining: 3, weight: 6, color: '#8b5cf6', icon: '🎧' },
+        { id: 'p3', tier: '二等奖', name: '20000mAh快充宝', total: 8, remaining: 8, weight: 12, color: '#06b6d4', icon: '🔋' },
+        { id: 'p4', tier: '三等奖', name: '学院定制金属U盘', total: 15, remaining: 15, weight: 20, color: '#3b82f6', icon: '💾' },
+        { id: 'p5', tier: '幸运奖', name: '迎新限定帆布袋', total: 30, remaining: 30, weight: 30, color: '#10b981', icon: '🛍️' },
+        { id: 'p6', tier: '纪念奖', name: '晚会发光应援手环', total: 50, remaining: 50, weight: 30, color: '#ec4899', icon: '✨' }
+      ];
+
+      const DEFAULT_STATE = {
+        title: '电子信息工程学院 · 迎新晚会',
+        subtitle: '“芯”向未来 · 扫码赢取迎新惊喜好礼',
+        maxDrawsPerUser: 1,
+        requireName: true,
+        myDrawsUsed: 0,
+        soundEnabled: true,
+        customBaseUrl: '',
+        syncConfigInQr: true,
+        prizes: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
+        records: [],
+        lastMyRecordId: null
+      };
+
+      let state = loadState();
+      let currentTab = 'draw';
+      let isSpinning = false;
+      let currentAngle = 0; // radians
+      let ledPhase = 0;
+      let ledTimer = null;
+      let audioCtx = null;
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      // ==================== STORAGE & URL CONFIG SYNC ====================
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          // ignore storage restrictions
+        }
+      }
+
+      function encodeCompactConfig(st) {
+        try {
+          const compact = {
+            t: st.title,
+            s: st.subtitle,
+            m: st.maxDrawsPerUser,
+            r: st.requireName ? 1 : 0,
+            p: st.prizes.map(x => [x.tier, x.name, x.total, x.weight, x.color, x.icon])
+          };
+          const json = JSON.stringify(compact);
+          const bytes = new TextEncoder().encode(json);
+          let bin = '';
+          bytes.forEach(b => { bin += String.fromCharCode(b); });
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function decodeCompactConfig(str) {
+        try {
+          const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const json = new TextDecoder().decode(bytes);
+          const c = JSON.parse(json);
+          if (!c || !Array.isArray(c.p) || c.p.length === 0) return null;
+          return {
+            title: String(c.t || DEFAULT_STATE.title),
+            subtitle: String(c.s || DEFAULT_STATE.subtitle),
+            maxDrawsPerUser: Number(c.m) || 1,
+            requireName: c.r !== 0,
+            prizes: c.p.map((arr, idx) => ({
+              id: 'p_url_' + idx + '_' + Date.now(),
+              tier: String(arr[0] || '幸运奖'),
+              name: String(arr[1] || '惊喜礼品'),
+              total: Math.max(1, Number(arr[2]) || 1),
+              remaining: Math.max(1, Number(arr[2]) || 1),
+              weight: Math.max(0, Number(arr[3]) || 10),
+              color: String(arr[4] || '#3b82f6'),
+              icon: String(arr[5] || '🎁')
+            }))
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadState() {
+        let base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const raw = safeGetStorage(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            base = Object.assign(base, parsed);
+            if (!Array.isArray(base.prizes) || base.prizes.length === 0) {
+              base.prizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+            }
+            if (!Array.isArray(base.records)) base.records = [];
+          } catch (e) {
+            // fallback to default
+          }
+        }
+        // Check URL ?cfg= parameter (for WeChat QR scan synced config)
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const cfgParam = params.get('cfg');
+          if (cfgParam) {
+            const decoded = decodeCompactConfig(cfgParam);
+            if (decoded) {
+              base.title = decoded.title;
+              base.subtitle = decoded.subtitle;
+              base.maxDrawsPerUser = decoded.maxDrawsPerUser;
+              base.requireName = decoded.requireName;
+              base.prizes = decoded.prizes;
+            }
+          }
+        } catch (e) {
+          // ignore URL parse error
+        }
+        return base;
+      }
+
+      function saveState() {
+        safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // ==================== AUDIO SYNTHESIS (WEB AUDIO API) ====================
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTickSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(760, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(280, ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      }
+
+      function playWinSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const start = ctx.currentTime + i * 0.09;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.36);
+        });
+      }
+
+      // ==================== TOAST & CONFIRM MODAL ====================
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toastText');
+        txt.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-3');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-3');
+        }, 2400);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      // ==================== NAVIGATION & MOBILE HASH MODE ====================
+      function isCleanMobileMode() {
+        return window.location.hash === '#mobile';
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        ['draw', 'qr', 'admin'].forEach(t => {
+          const sec = document.getElementById('view-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('tab-active', active);
+          if (!active) {
+            btn.classList.add('text-slate-300');
+          } else {
+            btn.classList.remove('text-slate-300');
+          }
+        });
+
+        const cleanMobile = isCleanMobileMode() && tab === 'draw';
+        document.getElementById('navTabs').classList.toggle('hidden', cleanMobile);
+        document.getElementById('mobileAdminFooter').classList.toggle('hidden', !cleanMobile);
+        document.getElementById('quickEditPrizesBtn').classList.toggle('hidden', cleanMobile);
+
+        if (tab === 'draw') {
+          drawWheel();
+        } else if (tab === 'qr') {
+          renderQrView();
+        } else if (tab === 'admin') {
+          renderAdminView();
+        }
+      }
+
+      // ==================== WHEEL RENDERING (HIGH-DPI CANVAS) ====================
+      function drawWheel() {
+        const canvas = document.getElementById('wheelCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const size = Math.max(260, Math.floor(rect.width || 360));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+          canvas.width = size * dpr;
+          canvas.height = size * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, size, size);
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerR = size / 2 - 6;
+        const wheelR = outerR - 18;
+
+        // Outer metallic tech bezel
+        const bezelGrad = ctx.createLinearGradient(0, 0, size, size);
+        bezelGrad.addColorStop(0, '#1e293b');
+        bezelGrad.addColorStop(0.5, '#0f172a');
+        bezelGrad.addColorStop(1, '#1e1b4b');
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = bezelGrad;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.stroke();
+
+        // LED bulbs around bezel
+        const bulbCount = 24;
+        const bulbRingR = outerR - 9;
+        for (let i = 0; i < bulbCount; i++) {
+          const a = (i / bulbCount) * Math.PI * 2;
+          const bx = cx + Math.cos(a) * bulbRingR;
+          const by = cy + Math.sin(a) * bulbRingR;
+          const isLit = (i + ledPhase) % 2 === 0;
+          ctx.beginPath();
+          ctx.arc(bx, by, isLit ? 3.5 : 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = isLit ? '#fde047' : '#38bdf8';
+          if (isLit) {
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 8;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        const prizes = state.prizes;
+        const n = prizes.length;
+        if (n === 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+          ctx.fillStyle = '#1e293b';
+          ctx.fill();
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('请先在奖品管理中添加奖品', cx, cy);
+          ctx.restore();
+          return;
+        }
+
+        const sliceAngle = (Math.PI * 2) / n;
+
+        for (let i = 0; i < n; i++) {
+          const p = prizes[i];
+          const start = currentAngle + i * sliceAngle - Math.PI / 2;
+          const end = start + sliceAngle;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, wheelR, start, end);
+          ctx.closePath();
+
+          // Slight radial depth on each slice
+          const sliceGrad = ctx.createRadialGradient(cx, cy, wheelR * 0.15, cx, cy, wheelR);
+          sliceGrad.addColorStop(0, p.color);
+          sliceGrad.addColorStop(1, shadeColor(p.color, -24));
+          ctx.fillStyle = p.remaining > 0 ? sliceGrad : '#334155';
+          ctx.fill();
+
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+          ctx.stroke();
+
+          // Text & Icon inside slice
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + sliceAngle / 2);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+
+          const labelX = wheelR - 14;
+          ctx.fillStyle = p.remaining > 0 ? '#ffffff' : '#94a3b8';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+          ctx.shadowBlur = 4;
+
+          // Icon
+          ctx.font = `${Math.max(15, Math.floor(wheelR * 0.12))}px sans-serif`;
+          ctx.fillText(p.icon || '🎁', labelX, -9);
+
+          // Tier + Name
+          const fontSize = Math.max(11, Math.min(13, Math.floor(wheelR * 0.082)));
+          ctx.font = `700 ${fontSize}px Inter, "PingFang SC", sans-serif`;
+          const displayText = truncateText(p.tier + ' ' + p.name, n > 7 ? 7 : 9);
+          ctx.fillText(displayText, labelX, 11);
+
+          if (p.remaining <= 0) {
+            ctx.font = `600 10px Inter, sans-serif`;
+            ctx.fillStyle = '#f87171';
+            ctx.fillText('已抽完', labelX - 24, -9);
+          }
+
+          ctx.restore();
+        }
+
+        // Inner glossy ring around center button
+        ctx.beginPath();
+        ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function shadeColor(hex, percent) {
+        if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return '#1e293b';
+        let r = parseInt(hex.slice(1, 3), 16);
+        let g = parseInt(hex.slice(3, 5), 16);
+        let b = parseInt(hex.slice(5, 7), 16);
+        r = Math.max(0, Math.min(255, Math.round(r * (100 + percent) / 100)));
+        g = Math.max(0, Math.min(255, Math.round(g * (100 + percent) / 100)));
+        b = Math.max(0, Math.min(255, Math.round(b * (100 + percent) / 100)));
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      }
+
+      function truncateText(str, maxLen) {
+        return str.length > maxLen ? str.slice(0, maxLen - 1) + '…' : str;
+      }
+
+      // ==================== SPIN LOGIC ====================
+      function pickWeightedPrizeIndex() {
+        const available = state.prizes
+          .map((p, idx) => ({ p, idx }))
+          .filter(item => item.p.remaining > 0 && item.p.weight > 0);
+
+        if (available.length === 0) {
+          const anyLeft = state.prizes
+            .map((p, idx) => ({ p, idx }))
+            .filter(item => item.p.remaining > 0);
+          if (anyLeft.length === 0) return -1;
+          return anyLeft[Math.floor(Math.random() * anyLeft.length)].idx;
+        }
+
+        const totalWeight = available.reduce((sum, item) => sum + item.p.weight, 0);
+        let rand = Math.random() * totalWeight;
+        for (const item of available) {
+          rand -= item.p.weight;
+          if (rand <= 0) return item.idx;
+        }
+        return available[available.length - 1].idx;
+      }
+
+      function generateRedemptionCode() {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const suffix = chars[Math.floor(Math.random() * chars.length)];
+        return `EIE-${num}${suffix}`;
+      }
+
+      function startSpin() {
+        if (isSpinning) return;
+
+        const drawsLeft = Math.max(0, state.maxDrawsPerUser - state.myDrawsUsed);
+        if (drawsLeft <= 0) {
+          showToast('您的抽奖次数已用完，可在「奖品管理」中重置测试次数');
+          return;
+        }
+
+        const nameInput = document.getElementById('participantName');
+        const participantName = (nameInput.value || '').trim();
+        if (state.requireName && !participantName) {
+          nameInput.focus();
+          nameInput.classList.add('border-amber-400');
+          setTimeout(() => nameInput.classList.remove('border-amber-400'), 1400);
+          showToast('请先填写姓名或班级，方便现场核销领奖');
+          return;
+        }
+
+        const targetIdx = pickWeightedPrizeIndex();
+        if (targetIdx === -1) {
+          showToast('所有奖品均已抽完！请管理员在后台补充库存');
+          return;
+        }
+
+        ensureAudio();
+        isSpinning = true;
+        updateSpinControls();
+
+        const n = state.prizes.length;
+        const sliceAngle = (Math.PI * 2) / n;
+        // Pointer is at -PI/2 (top). Slice i spans [currentAngle + i*sliceAngle - PI/2, currentAngle + (i+1)*sliceAngle - PI/2]
+        // We want slice i's center to land at -PI/2 => finalAngle + (i + 0.5)*sliceAngle ≡ 0 (mod 2PI)
+        const jitter = (Math.random() - 0.5) * sliceAngle * 0.62;
+        const desiredMod = (Math.PI * 2 - ((targetIdx + 0.5) * sliceAngle + jitter) % (Math.PI * 2)) % (Math.PI * 2);
+        const currentMod = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let delta = desiredMod - currentMod;
+        if (delta <= 0) delta += Math.PI * 2;
+
+        const extraSpins = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+        const startAngle = currentAngle;
+        const totalRotation = extraSpins + delta;
+        const duration = 4600;
+        const startTime = performance.now();
+        let lastSlicePassed = -1;
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+          // Ease out quartic for thrilling suspenseful slow-down
+          const eased = 1 - Math.pow(1 - t, 4);
+          currentAngle = startAngle + totalRotation * eased;
+          drawWheel();
+
+          const sliceIndex = Math.floor((((Math.PI * 2 - (currentAngle % (Math.PI * 2))) % (Math.PI * 2)) / sliceAngle));
+          if (sliceIndex !== lastSlicePassed) {
+            lastSlicePassed = sliceIndex;
+            playTickSound();
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            isSpinning = false;
+            completeSpin(targetIdx, participantName || '匿名同学');
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function completeSpin(prizeIdx, winnerName) {
+        const prize = state.prizes[prizeIdx];
+        if (prize.remaining > 0) prize.remaining -= 1;
+        state.myDrawsUsed += 1;
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        const record = {
+          id: 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          code: generateRedemptionCode(),
+          winner: winnerName,
+          tier: prize.tier,
+          prizeName: prize.name,
+          icon: prize.icon || '🎁',
+          time: timeStr,
+          redeemed: false
+        };
+        state.records.unshift(record);
+        state.lastMyRecordId = record.id;
+        saveState();
+
+        playWinSound();
+        fireConfetti();
+        renderAll();
+        openWinModal(record);
+      }
+
+      function fireConfetti() {
+        if (typeof window.confetti === 'function') {
+          window.confetti({
+            particleCount: 85,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#00f0ff', '#fbbf24', '#8b5cf6', '#34d399', '#f472b6']
+          });
+        }
+      }
+
+      function openWinModal(record) {
+        document.getElementById('winModalIcon').textContent = record.icon || '🎉';
+        document.getElementById('winModalTier').textContent = record.tier;
+        document.getElementById('winModalPrizeName').textContent = record.prizeName;
+        document.getElementById('winModalCode').textContent = record.code;
+        document.getElementById('winModalWinner').textContent = record.winner;
+        document.getElementById('winModalTime').textContent = record.time;
+        const modal = document.getElementById('winModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeWinModal() {
+        const modal = document.getElementById('winModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // ==================== RENDER: DRAW VIEW ====================
+      function updateSpinControls() {
+        const drawsLeft = Math.max(0, state.maxDrawsPerUser - state.myDrawsUsed);
+        const totalStock = state.prizes.reduce((s, p) => s + Math.max(0, p.remaining), 0);
+        const disabled = isSpinning || drawsLeft <= 0 || totalStock <= 0;
+
+        document.getElementById('spinBtn').disabled = disabled;
+        document.getElementById('wheelCenterBtn').disabled = disabled;
+
+        const btnText = document.getElementById('spinBtnText');
+        if (isSpinning) {
+          btnText.textContent = '幸运转盘高速旋转中...';
+        } else if (totalStock <= 0) {
+          btnText.textContent = '奖品已全部抽完';
+        } else if (drawsLeft <= 0) {
+          btnText.textContent = '您已参与本次抽奖';
+        } else {
+          btnText.textContent = '点击开启幸运抽奖';
+        }
+
+        document.getElementById('myDrawsLeft').textContent = state.maxDrawsPerUser >= 999 ? '不限' : drawsLeft + ' 次';
+        document.getElementById('totalStockLeft').textContent = totalStock;
+      }
+
+      function renderDrawView() {
+        document.getElementById('headerTitle').textContent = state.title;
+        document.getElementById('drawMainTitle').textContent = state.title;
+        document.getElementById('drawSubTitle').textContent = state.subtitle;
+        document.getElementById('participantRequiredTag').textContent = state.requireName ? '必填' : '选填';
+        document.getElementById('participantRequiredTag').className = state.requireName ? 'text-amber-400' : 'text-slate-500';
+
+        updateSpinControls();
+
+        // My ticket banner
+        const myRec = state.records.find(r => r.id === state.lastMyRecordId);
+        document.getElementById('myTicketBanner').classList.toggle('hidden', !myRec);
+
+        // Prize list
+        const totalWeight = state.prizes.reduce((s, p) => s + (p.remaining > 0 ? p.weight : 0), 0);
+        const listEl = document.getElementById('drawPrizeList');
+        listEl.innerHTML = state.prizes.map(p => {
+          const prob = totalWeight > 0 && p.remaining > 0 ? ((p.weight / totalWeight) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/65 border border-slate-800/90">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${p.color}22; border:1px solid ${p.color}55;">
+                  ${escapeHtml(p.icon || '🎁')}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md text-white shrink-0" style="background:${p.color};">${escapeHtml(p.tier)}</span>
+                    <span class="text-sm font-semibold text-white truncate">${escapeHtml(p.name)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">当前概率约 ${prob}%</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-bold ${p.remaining > 0 ? 'text-cyan-300' : 'text-rose-400'}">
+                  ${p.remaining > 0 ? `余 ${p.remaining} 份` : '已抽完'}
+                </div>
+                <div class="text-[10px] text-slate-500">共 ${p.total} 份</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Recent winners
+        const recEl = document.getElementById('drawRecentWinners');
+        document.getElementById('drawWinnerCount').textContent = `${state.records.length} 人已中奖`;
+        if (state.records.length === 0) {
+          recEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">虚位以待，快来成为第一位中奖锦鲤吧！</div>`;
+        } else {
+          recEl.innerHTML = state.records.slice(0, 12).map(r => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span>${escapeHtml(r.icon)}</span>
+                <span class="font-semibold text-white truncate">${escapeHtml(r.winner)}</span>
+                <span class="text-slate-400 shrink-0">抽中</span>
+                <span class="text-amber-300 font-semibold truncate">${escapeHtml(r.tier)} · ${escapeHtml(r.prizeName)}</span>
+              </div>
+              <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(r.time)}</span>
+            </div>
+          `).join('');
+        }
+
+        drawWheel();
+      }
+
+      // ==================== RENDER: QR CODE SCREEN ====================
+      function getEffectiveBaseUrl() {
+        const custom = (state.customBaseUrl || '').trim();
+        if (custom) return custom.split('#')[0].split('?')[0];
+        const loc = window.location.href || '';
+        if (loc.startsWith('http://') || loc.startsWith('https://')) {
+          return loc.split('#')[0].split('?')[0];
+        }
+        return 'https://eie-welcome.example.com/lottery.html';
+      }
+
+      function buildQrTargetUrl() {
+        const base = getEffectiveBaseUrl();
+        if (state.syncConfigInQr) {
+          const cfg = encodeCompactConfig(state);
+          if (cfg) return `${base}?cfg=${cfg}#mobile`;
+        }
+        return `${base}#mobile`;
+      }
+
+      function renderQrToCanvas(canvas, text, size) {
+        const ctx = canvas.getContext('2d');
+        canvas.width = size;
+        canvas.height = size;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+
+        if (typeof window.qrcode !== 'function') {
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('二维码组件加载中...', size / 2, size / 2);
+          return false;
+        }
+
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          const count = qr.getModuleCount();
+          const quiet = 12;
+          const cellSize = (size - quiet * 2) / count;
+
+          ctx.fillStyle = '#070d20';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(
+                  quiet + c * cellSize,
+                  quiet + r * cellSize,
+                  Math.ceil(cellSize),
+                  Math.ceil(cellSize)
+                );
+              }
+            }
+          }
+
+          // Center clean badge
+          const badgeSize = Math.floor(size * 0.2);
+          const bx = (size - badgeSize) / 2;
+          const by = (size - badgeSize) / 2;
+          ctx.fillStyle = '#ffffff';
+          roundRect(ctx, bx - 4, by - 4, badgeSize + 8, badgeSize + 8, 10);
+          ctx.fill();
+
+          const grad = ctx.createLinearGradient(bx, by, bx + badgeSize, by + badgeSize);
+          grad.addColorStop(0, '#06b6d4');
+          grad.addColorStop(1, '#7c3aed');
+          ctx.fillStyle = grad;
+          roundRect(ctx, bx, by, badgeSize, badgeSize, 8);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 ${Math.floor(badgeSize * 0.34)}px Inter, "PingFang SC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('抽奖', size / 2, size / 2 + 1);
+          return true;
+        } catch (e) {
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('链接内容过长，请取消勾选同步配置', size / 2, size / 2);
+          return false;
+        }
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function renderQrView() {
+        document.getElementById('qrScreenTitle').textContent = state.title;
+        document.getElementById('qrScreenSubtitle').textContent = state.subtitle;
+
+        const urlInput = document.getElementById('qrBaseUrlInput');
+        if (document.activeElement !== urlInput) {
+          urlInput.value = state.customBaseUrl || (window.location.href.startsWith('http') ? window.location.href.split('#')[0].split('?')[0] : '');
+        }
+        document.getElementById('syncConfigInQr').checked = state.syncConfigInQr;
+
+        const targetUrl = buildQrTargetUrl();
+        const qrCanvas = document.getElementById('qrCanvas');
+        renderQrToCanvas(qrCanvas, targetUrl, 240);
+
+        const lenBadge = document.getElementById('qrLengthBadge');
+        if (targetUrl.length > 900) {
+          lenBadge.textContent = '内容偏长，建议缩短奖品名';
+          lenBadge.className = 'text-[11px] text-amber-400 shrink-0';
+        } else {
+          lenBadge.textContent = '微信扫码顺畅';
+          lenBadge.className = 'text-[11px] text-emerald-400 shrink-0';
+        }
+
+        // Prize stats
+        const totalAll = state.prizes.reduce((s, p) => s + p.total, 0);
+        const remAll = state.prizes.reduce((s, p) => s + p.remaining, 0);
+        document.getElementById('qrTotalStats').textContent = `剩余 ${remAll} / ${totalAll}`;
+
+        document.getElementById('qrPrizeStatsList').innerHTML = state.prizes.map(p => {
+          const pct = p.total > 0 ? Math.round((p.remaining / p.total) * 100) : 0;
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span>${escapeHtml(p.icon || '🎁')}</span>
+                  <span class="font-bold text-white shrink-0">${escapeHtml(p.tier)}</span>
+                  <span class="text-slate-300 truncate">${escapeHtml(p.name)}</span>
+                </div>
+                <span class="text-cyan-300 font-semibold shrink-0">${p.remaining} / ${p.total}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${p.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Winner board
+        const wb = document.getElementById('qrWinnerBoard');
+        if (state.records.length === 0) {
+          wb.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">等待同学扫码抽奖...</div>`;
+        } else {
+          wb.innerHTML = state.records.slice(0, 15).map(r => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-800 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono text-[11px] text-cyan-300 shrink-0">${escapeHtml(r.code)}</span>
+                <span class="font-semibold text-white truncate">${escapeHtml(r.winner)}</span>
+              </div>
+              <span class="text-amber-300 font-semibold shrink-0">${escapeHtml(r.tier)} · ${escapeHtml(r.prizeName)}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function downloadQrPoster() {
+        const poster = document.createElement('canvas');
+        const W = 900;
+        const H = 1240;
+        poster.width = W;
+        poster.height = H;
+        const ctx = poster.getContext('2d');
+
+        // Background gradient
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#050816');
+        bg.addColorStop(0.5, '#0f1738');
+        bg.addColorStop(1, '#171036');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle tech grid
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y < H; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // Top glowing pill
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+        roundRect(ctx, W / 2 - 170, 68, 340, 44, 22);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = 'bold 20px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('微信扫码参与 · 现场即时开奖', W / 2, 97);
+
+        // Main Title
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 44px Inter, "PingFang SC", sans-serif';
+        ctx.fillText(state.title, W / 2, 185);
+
+        // Subtitle
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 26px Inter, "PingFang SC", sans-serif';
+        ctx.fillText(state.subtitle, W / 2, 238);
+
+        // White QR Card
+        const qrSize = 440;
+        const cardPad = 30;
+        const cardX = (W - (qrSize + cardPad * 2)) / 2;
+        const cardY = 290;
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, cardX, cardY, qrSize + cardPad * 2, qrSize + cardPad * 2, 34);
+        ctx.fill();
+
+        const qrTemp = document.createElement('canvas');
+        renderQrToCanvas(qrTemp, buildQrTargetUrl(), qrSize);
+        ctx.drawImage(qrTemp, cardX + cardPad, cardY + cardPad);
+
+        // Scan instruction
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 26px Inter, "PingFang SC", sans-serif';
+        ctx.fillText('请打开微信「扫一扫」抽取迎新好礼', W / 2, 855);
+
+        // Prize preview box
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        roundRect(ctx, 70, 905, W - 140, 260, 24);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 24px Inter, "PingFang SC", sans-serif';
+        ctx.fillText('— 本场晚会重磅奖品 —', W / 2, 955);
+
+        const topPrizes = state.prizes.slice(0, 6);
+        ctx.textAlign = 'left';
+        ctx.font = '600 22px Inter, "PingFang SC", sans-serif';
+        topPrizes.forEach((p, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const px = 115 + col * 365;
+          const py = 1015 + row * 52;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`${p.icon || '🎁'} ${p.tier}：${truncateText(p.name, 10)}`, px, py);
+        });
+
+        const link = document.createElement('a');
+        link.download = '电子信息工程学院_迎新晚会扫码抽奖海报.png';
+        link.href = poster.toDataURL('image/png');
+        link.click();
+        showToast('高清扫码海报已开始下载');
+      }
+
+      // ==================== RENDER: ADMIN VIEW ====================
+      function renderAdminView() {
+        document.getElementById('cfgTitle').value = state.title;
+        document.getElementById('cfgSubtitle').value = state.subtitle;
+        document.getElementById('cfgMaxDraws').value = String(state.maxDrawsPerUser);
+        document.getElementById('cfgRequireName').checked = state.requireName;
+
+        renderAdminPrizeList();
+        renderAdminRecords();
+      }
+
+      function renderAdminPrizeList() {
+        const container = document.getElementById('adminPrizeEditorList');
+        const totalWeight = state.prizes.reduce((s, p) => s + Math.max(0, Number(p.weight) || 0), 0);
+
+        container.innerHTML = state.prizes.map((p, idx) => {
+          const prob = totalWeight > 0 ? (((Number(p.weight) || 0) / totalWeight) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800 grid grid-cols-12 gap-2.5 items-center" data-prize-id="${p.id}">
+              <div class="col-span-3 sm:col-span-1 flex items-center gap-1.5">
+                <input type="color" value="${p.color}" data-field="color" title="转盘颜色"
+                  class="w-7 h-8 rounded cursor-pointer bg-transparent border-0 p-0 shrink-0" />
+                <input type="text" value="${escapeAttr(p.icon)}" data-field="icon" maxlength="4" title="图标"
+                  class="w-10 px-1.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-center text-sm text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+
+              <div class="col-span-9 sm:col-span-2">
+                <label class="block text-[10px] text-slate-500 mb-0.5">奖项等级</label>
+                <input type="text" value="${escapeAttr(p.tier)}" data-field="tier" placeholder="如：一等奖"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+
+              <div class="col-span-12 sm:col-span-3">
+                <label class="block text-[10px] text-slate-500 mb-0.5">奖品名称</label>
+                <input type="text" value="${escapeAttr(p.name)}" data-field="name" placeholder="奖品名称"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+
+              <div class="col-span-4 sm:col-span-2">
+                <label class="block text-[10px] text-slate-500 mb-0.5">总数量 / 剩余</label>
+                <div class="flex items-center gap-1">
+                  <input type="number" min="1" max="9999" value="${p.total}" data-field="total"
+                    class="w-1/2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+                  <input type="number" min="0" max="9999" value="${p.remaining}" data-field="remaining"
+                    class="w-1/2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-cyan-300 focus:outline-none focus:border-cyan-400" />
+                </div>
+              </div>
+
+              <div class="col-span-5 sm:col-span-2">
+                <label class="block text-[10px] text-slate-500 mb-0.5">权重（约 ${prob}%）</label>
+                <input type="number" min="0" max="1000" value="${p.weight}" data-field="weight"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300 focus:outline-none focus:border-cyan-400" />
+              </div>
+
+              <div class="col-span-3 sm:col-span-2 flex justify-end pt-3 sm:pt-0">
+                <button data-delete-prize="${p.id}" ${state.prizes.length <= 2 ? 'disabled' : ''}
+                  class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 disabled:opacity-35 disabled:cursor-not-allowed text-xs transition flex items-center gap-1">
+                  <span>删除</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAdminRecords() {
+        const keyword = (document.getElementById('recordSearchInput').value || '').trim().toLowerCase();
+        const filtered = state.records.filter(r =>
+          !keyword ||
+          r.winner.toLowerCase().includes(keyword) ||
+          r.code.toLowerCase().includes(keyword) ||
+          r.prizeName.toLowerCase().includes(keyword)
+        );
+        const tbody = document.getElementById('adminRecordsBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-xs">暂无匹配的中奖记录</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(r => `
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="py-2.5 px-3 font-mono text-cyan-300 font-semibold">${escapeHtml(r.code)}</td>
+            <td class="py-2.5 px-3 text-white font-medium">${escapeHtml(r.winner)}</td>
+            <td class="py-2.5 px-3 text-amber-300">${escapeHtml(r.icon)} ${escapeHtml(r.tier)} · ${escapeHtml(r.prizeName)}</td>
+            <td class="py-2.5 px-3 text-slate-400">${escapeHtml(r.time)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button data-toggle-redeem="${r.id}"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                  r.redeemed
+                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                    : 'bg-slate-800 border-slate-600 text-slate-300 hover:border-cyan-400 hover:text-white'
+                }">
+                ${r.redeemed ? '✓ 已核销' : '待核销'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function exportRecordsCsv() {
+        if (state.records.length === 0) {
+          showToast('当前暂无中奖记录可导出');
+          return;
+        }
+        const rows = [['兑奖码', '参与者', '奖项等级', '奖品名称', '中奖时间', '核销状态']];
+        state.records.forEach(r => {
+          rows.push([r.code, r.winner, r.tier, r.prizeName, r.time, r.redeemed ? '已核销' : '待核销']);
+        });
+        const csv = '\uFEFF' + rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '电子信息工程学院_迎新晚会中奖名单.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('中奖名单 CSV 已导出');
+      }
+
+      function copyTextFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('抽奖链接已复制到剪贴板');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('抽奖链接已复制到剪贴板');
+        } catch (e) {
+          showToast('复制失败，请手动复制输入框链接');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      function renderAll() {
+        renderDrawView();
+        if (currentTab === 'qr') renderQrView();
+        if (currentTab === 'admin') renderAdminView();
+        updateSoundIcon();
+      }
+
+      function updateSoundIcon() {
+        const btn = document.getElementById('soundToggleBtn');
+        btn.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+        btn.classList.toggle('text-slate-500', !state.soundEnabled);
+        btn.classList.toggle('text-cyan-300', state.soundEnabled);
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (window.location.hash === '#mobile') {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            switchTab(btn.dataset.tab);
+          });
+        });
+
+        // Sound toggle
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          updateSoundIcon();
+          showToast(state.soundEnabled ? '已开启抽奖音效' : '已静音');
+        });
+
+        // Draw view buttons
+        document.getElementById('spinBtn').addEventListener('click', startSpin);
+        document.getElementById('wheelCenterBtn').addEventListener('click', startSpin);
+        document.getElementById('quickEditPrizesBtn').addEventListener('click', () => switchTab('admin'));
+        document.getElementById('viewMyTicketBtn').addEventListener('click', () => {
+          const rec = state.records.find(r => r.id === state.lastMyRecordId);
+          if (rec) openWinModal(rec);
+        });
+        document.getElementById('exitMobileModeBtn').addEventListener('click', () => {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          switchTab('qr');
+        });
+
+        // QR view buttons
+        document.getElementById('qrBaseUrlInput').addEventListener('input', (e) => {
+          state.customBaseUrl = e.target.value.trim();
+          saveState();
+          renderQrView();
+        });
+        document.getElementById('syncConfigInQr').addEventListener('change', (e) => {
+          state.syncConfigInQr = e.target.checked;
+          saveState();
+          renderQrView();
+        });
+        document.getElementById('copyQrUrlBtn').addEventListener('click', () => {
+          copyTextFallback(buildQrTargetUrl());
+        });
+        document.getElementById('downloadPosterBtn').addEventListener('click', downloadQrPoster);
+        document.getElementById('simulateScanBtn').addEventListener('click', () => {
+          window.location.hash = '#mobile';
+          switchTab('draw');
+          showToast('已切换至微信扫码端视角');
+        });
+        document.getElementById('goAdminFromQrBtn').addEventListener('click', () => switchTab('admin'));
+
+        // Admin settings
+        document.getElementById('cfgTitle').addEventListener('input', (e) => {
+          state.title = e.target.value || '电子信息工程学院 · 迎新晚会';
+          saveState();
+          document.getElementById('headerTitle').textContent = state.title;
+          document.getElementById('drawMainTitle').textContent = state.title;
+        });
+        document.getElementById('cfgSubtitle').addEventListener('input', (e) => {
+          state.subtitle = e.target.value;
+          saveState();
+          document.getElementById('drawSubTitle').textContent = state.subtitle;
+        });
+        document.getElementById('cfgMaxDraws').addEventListener('change', (e) => {
+          state.maxDrawsPerUser = Number(e.target.value) || 1;
+          saveState();
+          updateSpinControls();
+          showToast('每人限抽次数已更新');
+        });
+        document.getElementById('cfgRequireName').addEventListener('change', (e) => {
+          state.requireName = e.target.checked;
+          saveState();
+          renderDrawView();
+        });
+        document.getElementById('resetMyDrawsBtn').addEventListener('click', () => {
+          state.myDrawsUsed = 0;
+          saveState();
+          updateSpinControls();
+          showToast('本机抽奖次数已重置，可再次测试抽奖');
+        });
+
+        // Prize list delegation
+        const editorList = document.getElementById('adminPrizeEditorList');
+        editorList.addEventListener('input', (e) => {
+          const row = e.target.closest('[data-prize-id]');
+          if (!row) return;
+          const id = row.dataset.prizeId;
+          const field = e.target.dataset.field;
+          const prize = state.prizes.find(p => p.id === id);
+          if (!prize || !field) return;
+
+          if (field === 'total' || field === 'remaining' || field === 'weight') {
+            const val = Math.max(field === 'total' ? 1 : 0, parseInt(e.target.value, 10) || 0);
+            prize[field] = val;
+            if (field === 'total' && prize.remaining > val) {
+              prize.remaining = val;
+              const remInput = row.querySelector('[data-field="remaining"]');
+              if (remInput) remInput.value = val;
+            }
+          } else {
+            prize[field] = e.target.value;
+          }
+          saveState();
+          // Update probability labels without losing input focus
+          if (field === 'weight') {
+            const totalW = state.prizes.reduce((s, p) => s + Math.max(0, Number(p.weight) || 0), 0);
+            editorList.querySelectorAll('[data-prize-id]').forEach(r => {
+              const pr = state.prizes.find(x => x.id === r.dataset.prizeId);
+              const lbl = r.querySelector('[data-field="weight"]')?.previousElementSibling;
+              if (pr && lbl) {
+                const prob = totalW > 0 ? ((pr.weight / totalW) * 100).toFixed(1) : '0.0';
+                lbl.textContent = `权重（约 ${prob}%）`;
+              }
+            });
+          }
+          renderDrawView();
+        });
+
+        editorList.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-prize]');
+          if (!delBtn || delBtn.disabled) return;
+          const id = delBtn.dataset.deletePrize;
+          if (state.prizes.length <= 2) {
+            showToast('转盘至少需要保留 2 个奖项');
+            return;
+          }
+          state.prizes = state.prizes.filter(p => p.id !== id);
+          saveState();
+          renderAll();
+          showToast('已删除该奖项');
+        });
+
+        document.getElementById('addPrizeBtn').addEventListener('click', () => {
+          const palette = ['#06b6d4', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#3b82f6', '#f97316'];
+          const nextColor = palette[state.prizes.length % palette.length];
+          state.prizes.push({
+            id: 'p_' + Date.now(),
+            tier: '惊喜奖',
+            name: '迎新定制好礼',
+            total: 10,
+            remaining: 10,
+            weight: 15,
+            color: nextColor,
+            icon: '🎁'
+          });
+          saveState();
+          renderAll();
+          showToast('已新增一个奖项，请按需修改');
+        });
+
+        document.getElementById('restockAllBtn').addEventListener('click', () => {
+          state.prizes.forEach(p => { p.remaining = p.total; });
+          saveState();
+          renderAll();
+          showToast('全部奖品库存已补满');
+        });
+
+        document.getElementById('restoreDefaultPrizesBtn').addEventListener('click', () => {
+          openConfirm('恢复默认奖品', '将重置为电子信息工程学院迎新晚会默认 6 档奖品，是否继续？', () => {
+            state.prizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+            saveState();
+            renderAll();
+            showToast('已恢复默认奖品配置');
+          });
+        });
+
+        // Records table
+        document.getElementById('recordSearchInput').addEventListener('input', renderAdminRecords);
+        document.getElementById('adminRecordsBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-toggle-redeem]');
+          if (!btn) return;
+          const rec = state.records.find(r => r.id === btn.dataset.toggleRedeem);
+          if (!rec) return;
+          rec.redeemed = !rec.redeemed;
+          saveState();
+          renderAdminRecords();
+          showToast(rec.redeemed ? `已核销 ${rec.code}` : `已取消核销 ${rec.code}`);
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', exportRecordsCsv);
+        document.getElementById('clearRecordsBtn').addEventListener('click', () => {
+          if (state.records.length === 0) {
+            showToast('当前没有中奖记录');
+            return;
+          }
+          openConfirm('清空中奖记录', '清空后所有历史中奖名单与兑奖码将无法恢复，确定清空吗？', () => {
+            state.records = [];
+            state.lastMyRecordId = null;
+            saveState();
+            renderAll();
+            showToast('中奖记录已清空');
+          });
+        });
+
+        // Modals
+        document.getElementById('closeWinModalBtn').addEventListener('click', closeWinModal);
+        document.getElementById('winModal').addEventListener('click', (e) => {
+          if (e.target.id === 'winModal') closeWinModal();
+        });
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (typeof confirmCallback === 'function') confirmCallback();
+          closeConfirm();
+        });
+
+        // Hash change & resize
+        window.addEventListener('hashchange', () => {
+          if (isCleanMobileMode()) switchTab('draw');
+        });
+        window.addEventListener('resize', () => {
+          if (currentTab === 'draw') drawWheel();
+        });
+      }
+
+      // ==================== INIT ====================
+      function init() {
+        bindEvents();
+        if (window.lucide) window.lucide.createIcons();
+        renderAll();
+
+        // Start on #mobile if scanned from QR code, otherwise show Draw page
+        if (isCleanMobileMode()) {
+          switchTab('draw');
+        } else {
+          switchTab('draw');
+        }
+
+        // Subtle LED marquee animation around wheel
+        clearInterval(ledTimer);
+        ledTimer = setInterval(() => {
+          if (currentTab === 'draw' && !isSpinning) {
+            ledPhase = (ledPhase + 1) % 2;
+            drawWheel();
+          }
+        }, 700);
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
